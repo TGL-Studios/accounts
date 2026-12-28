@@ -1,0 +1,16 @@
+<title>Pick a username</title>
+<section id="ready" hidden>
+  <h1>Pick a username</h1>
+  <form novalidate>
+    <label for="username" class="unseen">Username</label>
+    <input id="username" name="username" aria-describedby="rules" {{username-input}} />
+    <p id="rules" class="quiet">3 to 20 letters, numbers, and underscores</p>
+    <div id="human"></div>
+    <button class="block">Create account</button>
+    <p class="quiet">
+      By creating an account, you agree to the <a href="/terms" target="_blank" rel="noopener">terms</a> and
+      confirm that you're 13 or older.
+    </p>
+  </form>
+  <p><button class="plain" id="back-to-game" hidden>Back to the game</button></p>
+</section>

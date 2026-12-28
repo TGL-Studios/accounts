@@ -1,0 +1,148 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "accounts-local",
+  // Without --env, this is the stand-in for local work, with nothing real in it.
+  "main": "stand-in/worker.ts",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": { "command": "npm run --silent build", "watch_dir": ["pages", "shared"] },
+  "assets": { "directory": "public", "run_worker_first": ["/account/*"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "accounts-local",
+      "database_id": "local",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // The number is how many requests one key may make in 60 seconds. Counted apart in each Cloudflare location.
+  "ratelimits": [
+    { "name": "LIMIT_1", "namespace_id": "7001", "simple": { "limit": 1, "period": 60 } },
+    { "name": "LIMIT_10", "namespace_id": "7010", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMIT_30", "namespace_id": "7030", "simple": { "limit": 30, "period": 60 } },
+    { "name": "LIMIT_60", "namespace_id": "7060", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMIT_600", "namespace_id": "7600", "simple": { "limit": 600, "period": 60 } },
+  ],
+  "vars": {
+    "ORIGIN": "http://localhost:8787",
+    "GOOGLE_ID": "local-google",
+    "DISCORD_ID": "local-discord",
+    "TURNSTILE": "off",
+    // Cloudflare's own key for tests. It always lets people through.
+    "TURNSTILE_KEY": "1x00000000000000000000AA",
+    "NEW_ACCOUNTS_A_DAY": 3000,
+    // Names the list of changes. Give it a new name after restoring the database.
+    "FEED": "local-1",
+    // Lets the games come back to a copy on this computer. Empty everywhere else.
+    "LOCAL_GAME": "http://127.0.0.1:3000",
+    "COOKIE_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BAR_KEY": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA",
+    "GOOGLE_SECRET": "google-secret",
+    "DISCORD_SECRET": "discord-secret",
+    "TURNSTILE_SECRET": "turnstile-secret",
+    // Without these three, nothing is posted and nobody asks Cloudflare how much we used.
+    "ALERT_WEBHOOK": "",
+    "CLOUDFLARE_ACCOUNT": "",
+    "USAGE_KEY": "",
+    // The hash of "local-secret".
+    "CLIENT_VIBETROPOLIS": "Ef94FvcwfmQ9vCapEUzoTAMoBZELotKy7I3QEB3rR0U",
+    "CLIENT_VIBETROPOLIS_BETA": "Ef94FvcwfmQ9vCapEUzoTAMoBZELotKy7I3QEB3rR0U",
+  },
+  // Cloudflare's own log lines would hold whole addresses, with the codes in them. Ours don't.
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "invocation_logs": false } },
+  "env": {
+    "test": {
+      "name": "accounts-test",
+      "main": "src/index.ts",
+      "routes": [{ "pattern": "account-test.tglstudios.com", "custom_domain": true }],
+      "triggers": { "crons": ["7 * * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "accounts-test",
+          "migrations_dir": "migrations",
+          // Only for the admin commands, which run on your computer.
+          "remote": true,
+        },
+      ],
+      "ratelimits": [
+        { "name": "LIMIT_1", "namespace_id": "8001", "simple": { "limit": 1, "period": 60 } },
+        { "name": "LIMIT_10", "namespace_id": "8010", "simple": { "limit": 10, "period": 60 } },
+        { "name": "LIMIT_30", "namespace_id": "8030", "simple": { "limit": 30, "period": 60 } },
+        { "name": "LIMIT_60", "namespace_id": "8060", "simple": { "limit": 60, "period": 60 } },
+        { "name": "LIMIT_600", "namespace_id": "8600", "simple": { "limit": 600, "period": 60 } },
+      ],
+      "vars": {
+        "ORIGIN": "https://account-test.tglstudios.com",
+        "GOOGLE_ID": "",
+        "DISCORD_ID": "",
+        "TURNSTILE": "on",
+        "TURNSTILE_KEY": "",
+        "NEW_ACCOUNTS_A_DAY": 3000,
+        "FEED": "test-1",
+        "LOCAL_GAME": "",
+      },
+      "secrets": {
+        "required": [
+          "COOKIE_KEY",
+          "BAR_KEY",
+          "GOOGLE_SECRET",
+          "DISCORD_SECRET",
+          "TURNSTILE_SECRET",
+          "ALERT_WEBHOOK",
+          "CLOUDFLARE_ACCOUNT",
+          "USAGE_KEY",
+          "CLIENT_VIBETROPOLIS",
+          "CLIENT_VIBETROPOLIS_BETA",
+        ],
+      },
+    },
+    "production": {
+      "name": "accounts",
+      "main": "src/index.ts",
+      "routes": [{ "pattern": "account.tglstudios.com", "custom_domain": true }],
+      "triggers": { "crons": ["17 * * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "accounts",
+          "migrations_dir": "migrations",
+          // Only for the admin commands, which run on your computer.
+          "remote": true,
+        },
+      ],
+      "ratelimits": [
+        { "name": "LIMIT_1", "namespace_id": "9001", "simple": { "limit": 1, "period": 60 } },
+        { "name": "LIMIT_10", "namespace_id": "9010", "simple": { "limit": 10, "period": 60 } },
+        { "name": "LIMIT_30", "namespace_id": "9030", "simple": { "limit": 30, "period": 60 } },
+        { "name": "LIMIT_60", "namespace_id": "9060", "simple": { "limit": 60, "period": 60 } },
+        { "name": "LIMIT_600", "namespace_id": "9600", "simple": { "limit": 600, "period": 60 } },
+      ],
+      "vars": {
+        "ORIGIN": "https://account.tglstudios.com",
+        "GOOGLE_ID": "",
+        "DISCORD_ID": "",
+        "TURNSTILE": "on",
+        "TURNSTILE_KEY": "",
+        "NEW_ACCOUNTS_A_DAY": 3000,
+        "FEED": "production-1",
+        "LOCAL_GAME": "",
+      },
+      "secrets": {
+        "required": [
+          "COOKIE_KEY",
+          "BAR_KEY",
+          "GOOGLE_SECRET",
+          "DISCORD_SECRET",
+          "TURNSTILE_SECRET",
+          "ALERT_WEBHOOK",
+          "CLOUDFLARE_ACCOUNT",
+          "USAGE_KEY",
+          "CLIENT_VIBETROPOLIS",
+          "CLIENT_VIBETROPOLIS_BETA",
+        ],
+      },
+    },
+  },
+}
