@@ -37,12 +37,12 @@ export class StandIn implements World {
 
   static async open({ port = 0, clients }: { port?: number; clients: StandInClient[] }): Promise<StandIn> {
     const standIn = new StandIn(clients);
-    // On some computers, localhost is only the IPv6 address, which not every program tries.
     standIn.#server.listen(port, '127.0.0.1');
     await once(standIn.#server, 'listening');
     const address = standIn.#server.address();
     if (address === null || typeof address === 'string') throw new Error('The stand-in has no port.');
-    standIn.#origin = `http://localhost:${String(address.port)}`;
+    // The name localhost can lead to another program that has this port on the IPv6 address.
+    standIn.#origin = `http://127.0.0.1:${String(address.port)}`;
     return standIn;
   }
 

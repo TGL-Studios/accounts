@@ -1,6 +1,6 @@
 {
   "name": "@tglstudios/accounts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Signing in with a TGL account, for our games.",
   "license": "AGPL-3.0-only",
   "author": "byteful studios LLC",
