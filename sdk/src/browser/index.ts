@@ -81,8 +81,9 @@ export class Account {
   }
 
   async signOut(): Promise<boolean> {
+    const address = this.#addressOf('/out');
     try {
-      const response = await fetch(this.#addressOf('/out'), {
+      const response = await fetch(address, {
         method: 'POST',
         signal: AbortSignal.timeout(PATIENCE),
       });
@@ -148,8 +149,9 @@ export class Account {
   }
 
   async #load(): Promise<View | undefined> {
+    const address = this.#addressOf('');
     try {
-      const response = await fetch(this.#addressOf(''), {
+      const response = await fetch(address, {
         cache: 'no-store',
         signal: AbortSignal.timeout(PATIENCE),
       });

@@ -6,6 +6,10 @@ Lets players sign in to a game with their TGL account. The package has three par
 - `@tglstudios/accounts/browser` for the game's page. It only talks to the game's server.
 - `@tglstudios/accounts/stand-in` is a fake account service for tests, and for playing on your own computer.
 
+```sh
+npm install https://github.com/TGL-Studios/accounts/releases/download/sdk-v1.0.0/tglstudios-accounts-1.0.0.tgz
+```
+
 It has no dependencies. For the types of the server part, a TypeScript project also needs `@types/node`.
 
 ## Server

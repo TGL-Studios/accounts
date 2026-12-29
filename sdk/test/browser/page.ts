@@ -9,7 +9,10 @@ declare global {
 const events: string[] = [];
 const heard: string[] = [];
 const account = new Account({
-  address: (path) => `/account${path}?side=beta`,
+  address: (path) => {
+    if (location.hash === '#lost') throw new Error('the game has no address');
+    return `/account${path}?side=beta`;
+  },
   onChange: (view, before) => {
     events.push(`${before?.state ?? 'nothing'} > ${view.state}`);
   },

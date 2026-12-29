@@ -93,6 +93,12 @@ test('nobody is signed out while the game cannot be reached', async ({ page }) =
   expect(await viewOf(page)).toMatchObject({ state: 'signed-out' });
 });
 
+test("reports a mistake in the game's own address", async ({ page }) => {
+  const mistake = page.waitForEvent('pageerror');
+  await page.goto(`${origin}/#lost`);
+  expect((await mistake).message).toBe('the game has no address');
+});
+
 test('tells the game when someone else has signed in in another tab', async ({ page, context }) => {
   await page.goto(origin);
   await signIn(page, 'Ada');
