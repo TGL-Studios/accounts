@@ -1,0 +1,108 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/tgl-studios/accounts
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AGE: v1.4.0
+      AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install age
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o age.tar.gz \
+            "https://github.com/FiloSottile/age/releases/download/$AGE/age-$AGE-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  age.tar.gz" | sha256sum --check
+          tar -xzf age.tar.gz
+          echo "$PWD/age" >>"$GITHUB_PATH"
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:server
+      - run: npx tsc -p sdk
+      - run: npx vitest run --root sdk
+
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - *node
+      - run: npm ci
+      # These downloads have hung before.
+      - name: Install the browsers
+        timeout-minutes: 13
+        run: |
+          try() { "$@" || "$@" || "$@"; }
+          try sudo env "PATH=$PATH" timeout 120 npx playwright install-deps chromium firefox webkit
+          try timeout 120 npx playwright install chromium firefox webkit
+      - run: npm run test:browser
+      - run: npx playwright test --config sdk
+
+  image:
+    if: github.event_name == 'push'
+    needs: [check, browsers]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - *checkout
+      - run: docker build --file deploy/Dockerfile --build-arg "COMMIT=$GITHUB_SHA" --tag "$IMAGE:$GITHUB_SHA" .
+      - run: ./deploy/try-image.sh "$IMAGE:$GITHUB_SHA"
+      - &sign-in
+        name: Sign in to the registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - id: push
+        run: |
+          docker push "$IMAGE:$GITHUB_SHA"
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$IMAGE:$GITHUB_SHA")
+          echo "digest=$digest" >>"$GITHUB_OUTPUT"
+
+  # Waits for an approval in GitHub. The machine looks at the tag every minute and does the rest.
+  production:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    environment:
+      name: production
+      url: https://account.tglstudios.com
+    # A newer version takes the place of one that still waits.
+    concurrency:
+      group: production
+      cancel-in-progress: true
+    env:
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - *sign-in
+      - name: Make it the live version
+        run: |
+          docker buildx imagetools create --prefer-index=false --tag "$IMAGE:live" "$IMAGE@$DIGEST"
+          [ "$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$IMAGE:live")" = "$DIGEST" ]

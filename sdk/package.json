@@ -1,0 +1,27 @@
+{
+  "name": "@tglstudios/accounts",
+  "version": "1.0.0",
+  "description": "Signing in with a TGL account, for our games.",
+  "license": "AGPL-3.0-only",
+  "author": "byteful studios LLC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TGL-Studios/accounts.git",
+    "directory": "sdk"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./server": "./dist/server/index.js",
+    "./browser": "./dist/browser/index.js",
+    "./stand-in": "./dist/stand-in/index.js"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  }
+}

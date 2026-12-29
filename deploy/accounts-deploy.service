@@ -1,0 +1,8 @@
+[Unit]
+Description=Move the accounts to the approved version
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tgl/accounts/deploy.sh
+TimeoutStartSec=15min

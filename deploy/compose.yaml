@@ -1,0 +1,73 @@
+# Start it with compose.sh, which fills in IMAGE, FEED, and SECRET_FILES.
+name: accounts
+
+x-locked: &locked
+  user: '65532:65532'
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  restart: unless-stopped
+
+services:
+  accounts:
+    <<: *locked
+    image: ${IMAGE:?}
+    env_file: settings.env
+    environment:
+      FEED: ${FEED:?}
+    secrets:
+      - cookie-key
+      - bar-key
+      - google-secret
+      - discord-secret
+      - turnstile-secret
+      - alert-webhook
+      - client-cities
+      - client-cities-beta
+      - backup-token
+    volumes:
+      - data:/data
+      - backups:/backups
+    tmpfs: '/tmp:size=16m,mode=1777,noexec,nosuid,nodev'
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    stop_grace_period: 15s
+    healthcheck:
+      test: [CMD, /nodejs/bin/node, dist/health.js]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+
+  # The only way in. It asks for http://accounts:8080, which no port of the machine leads to.
+  cloudflared:
+    <<: *locked
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    command: tunnel --metrics 127.0.0.1:20241 run --token-file /run/secrets/tunnel-token
+    secrets: [tunnel-token]
+    mem_limit: 192m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, cloudflared, tunnel, --metrics, '127.0.0.1:20241', ready]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+
+volumes:
+  data:
+  backups:
+
+secrets:
+  cookie-key: { file: '${SECRET_FILES:?}/cookie-key' }
+  bar-key: { file: '${SECRET_FILES}/bar-key' }
+  google-secret: { file: '${SECRET_FILES}/google-secret' }
+  discord-secret: { file: '${SECRET_FILES}/discord-secret' }
+  turnstile-secret: { file: '${SECRET_FILES}/turnstile-secret' }
+  alert-webhook: { file: '${SECRET_FILES}/alert-webhook' }
+  client-cities: { file: '${SECRET_FILES}/client-cities' }
+  client-cities-beta: { file: '${SECRET_FILES}/client-cities-beta' }
+  backup-token: { file: '${SECRET_FILES}/backup-token' }
+  tunnel-token: { file: '${SECRET_FILES}/tunnel-token' }

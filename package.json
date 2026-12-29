@@ -1,0 +1,42 @@
+{
+  "name": "accounts",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run --silent build:pages && npm run --silent build:stand-in && node .local/stand-in.js",
+    "build": "npm run --silent build:pages && npm run --silent build:server",
+    "build:pages": "node scripts/build-pages.ts",
+    "build:server": "esbuild server=src/server.ts admin=admin/main.ts health=src/health.ts check-copy=src/jobs/check-copy.ts --bundle --platform=node --target=node24 --format=esm --outdir=dist --log-level=warning",
+    "build:stand-in": "esbuild stand-in=stand-in/server.ts --bundle --platform=node --target=node24 --format=esm --outdir=.local --log-level=warning",
+    "firewall": "npm run --silent build:pages && node scripts/firewall.ts",
+    "check": "npm run build && npm run check:types && npm run check:lint && npm run check:format && npm run check:unused && npm run check:duplicates",
+    "check:types": "tsc && tsc -p pages && tsc -p scripts && tsc -p test/browser && tsc -p sdk --noEmit && tsc -p sdk/test",
+    "check:lint": "oxlint --type-aware --deny-warnings",
+    "check:format": "prettier --check .",
+    "check:unused": "knip",
+    "check:duplicates": "jscpd src shared admin pages stand-in scripts test && jscpd sdk/src sdk/test",
+    "fix": "oxlint --type-aware --fix ; prettier --write .",
+    "test": "npm run test:server && npm run test:browser && npm run test:sdk",
+    "test:server": "vitest run",
+    "test:browser": "npm run --silent build:pages && npm run --silent build:stand-in && playwright test",
+    "test:sdk": "vitest run --root sdk && playwright test --config sdk/playwright.config.ts",
+    "build:sdk": "tsc -p sdk"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@simplewebauthn/server": "14.2.1",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "jscpd": "5.5.0",
+    "knip": "6.59.0",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
