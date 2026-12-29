@@ -32,10 +32,14 @@ describe('backups', () => {
     expect(Math.abs(Date.now() - timeOf(name).getTime())).toBeLessThan(5000);
     expect(readdirSync(data).filter((file) => file.startsWith('copy'))).toEqual([]);
 
-    const encrypted = readFileSync(join(folder, name));
-    expect(encrypted.toString('latin1')).not.toContain('Bob');
+    const input = readFileSync(join(folder, name));
+    const open = (key: string): Buffer =>
+      execFileSync('age', ['-d', '-i', key], { input, stdio: ['pipe', 'pipe', 'pipe'] });
+    const otherKeyFile = join(newFolder(), 'key.txt');
+    execFileSync('age-keygen', ['-o', otherKeyFile], { stdio: 'ignore' });
+    expect(() => open(otherKeyFile)).toThrow('no identity matched');
     const restored = join(newFolder(), 'restored.sqlite');
-    writeFileSync(restored, gunzipSync(execFileSync('age', ['-d', '-i', keyFile], { input: encrypted })));
+    writeFileSync(restored, gunzipSync(open(keyFile)));
     expect(new DatabaseSync(restored).prepare('SELECT username FROM accounts').all()).toMatchObject([
       { username: 'Bob' },
     ]);
