@@ -1,4 +1,4 @@
-import type { Login, Welcome } from '../../sdk/src/contract';
+import type { Welcome } from '../../sdk/src/contract';
 import { parsePosition, readNews } from '../accounts/changes';
 import { IS_ACTIVE } from '../database';
 import type { Env } from '../env';
@@ -46,12 +46,7 @@ function welcomePlayer({ db }: Env, client: Client, id: string): Omit<Welcome, '
      ON CONFLICT DO NOTHING`,
     { id, client: client.id, now: time },
   );
-  if (!client.seesLogins) return { account, at: time };
-  const logins = db.all<Login>(
-    'SELECT provider, outer_id AS id FROM logins WHERE account_id = :id ORDER BY made',
-    { id },
-  );
-  return { account, at: time, logins };
+  return { account, at: time };
 }
 
 export function changes(visit: Visit): Response {

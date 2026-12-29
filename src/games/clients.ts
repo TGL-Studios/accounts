@@ -6,7 +6,6 @@ export type Client = {
   id: ClientId;
   name: string;
   redirectUris: readonly string[];
-  seesLogins: boolean;
 };
 
 export const CLIENTS: Readonly<Record<ClientId, Client>> = {
@@ -14,13 +13,11 @@ export const CLIENTS: Readonly<Record<ClientId, Client>> = {
     id: 'cities',
     name: 'Cities',
     redirectUris: ['https://cities.tglstudios.com/account/back/tgl'],
-    seesLogins: true,
   },
   'cities-beta': {
     id: 'cities-beta',
     name: 'Cities Beta',
     redirectUris: ['https://cities.tglstudios.com/account/back/tgl-beta'],
-    seesLogins: true,
   },
 };
 

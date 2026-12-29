@@ -74,8 +74,8 @@ export class SdkGame {
       returnPath: RETURN_PATH,
       database: this.#database,
       game: {
-        arrive: ({ username }, logins) => {
-          this.told.push(`arrive ${username} ${logins.map(({ provider }) => provider).join(' ')}`);
+        arrive: ({ username }) => {
+          this.told.push(`arrive ${username}`);
         },
         merge: (from, into) => {
           this.told.push(`merge ${from} ${into}`);

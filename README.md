@@ -6,7 +6,7 @@ One account for every TGL Studios game, at [account.tglstudios.com](https://acco
 
 **What we don't have can't leak.** There are no passwords here. We store no email addresses, real names, friends lists, or IP addresses, only the ID that Google, Discord, or Steam gives an account. Sessions and codes are kept as hashes.
 
-**A game is a guest.** It learns a player's ID and username, and hears when they change. Only a game that had accounts of its own before may see the linked ones, to find its old players. No game ever sees our sessions, so a hole in one doesn't open the others.
+**A game is a guest.** It learns a player's ID and username, and hears when they change. It never learns which Google, Discord, or Steam account is behind it. No game sees our sessions either, so a hole in one doesn't open the others.
 
 **Small enough to read.** One process, one SQLite file, and no packages at runtime. We'd rather have something you can read in an afternoon than a cluster.
 

@@ -33,7 +33,7 @@ const codeFor = async (): Promise<string> => {
 };
 
 describe('coming from a game', () => {
-  it('returns a new player with a code, the state, and the issuer', async () => {
+  it('returns a new player with a code, the state, and the issuer, and never says how they signed in', async () => {
     expect((await bob.get(game.address())).to).toBe('/?game');
     await bob.signUp('Bob');
     const to = new URL((await bob.post('/account/continue')).to);
@@ -47,7 +47,6 @@ describe('coming from a game', () => {
     expect(body).toEqual({
       account: { id: expect.stringMatching(/^[\w-]{22}$/u), username: 'Bob' },
       at: expect.any(Number),
-      logins: [{ provider: 'discord', id: PEOPLE.discord }],
     });
   });
 

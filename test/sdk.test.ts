@@ -33,7 +33,7 @@ describe('a game with our SDK and the real service', () => {
   it('signs a player in and tells the game about old accounts', async () => {
     expect(await game.signIn(jar, bob)).toBe('https://cities.tglstudios.com/city?signed=in');
     expect(await here()).toEqual([200, 'Bob']);
-    expect(game.told).toEqual(['arrive Bob discord']);
+    expect(game.told).toEqual(['arrive Bob']);
     expect(game.log).toEqual([]);
   });
 
