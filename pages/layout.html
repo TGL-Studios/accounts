@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TGL | {{title}}</title>
+    <meta name="theme-color" content="#141414" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="darkreader-lock" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/site.css" />
+    {{script}}
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="TGL account">{{logo}}</a>
+    </header>
+    <main>
+      {{body}}
+      <p role="alert"></p>
+    </main>
+    <footer>
+      <a href="/privacy" target="_blank" rel="noopener">privacy</a>
+      <a href="/terms" target="_blank" rel="noopener">terms</a>
+      <a href="https://github.com/TGL-Studios/accounts" target="_blank" rel="noopener">src</a>
+    </footer>
+  </body>
+</html>

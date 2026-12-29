@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "pages/scripts/*.ts",
+        "scripts/*.ts",
+        "src/{server,health,jobs/check-copy}.ts",
+        "admin/main.ts",
+        "stand-in/server.ts"
+      ],
+      "project": ["{src,shared,admin,stand-in,pages,scripts,test}/**/*.ts"]
+    },
+    "sdk": {
+      "entry": ["src/{server,browser,stand-in}/index.ts", "test/browser/*.ts"],
+      "project": ["{src,test}/**/*.ts"]
+    }
+  },
+  "ignoreBinaries": ["age", "age-keygen"]
+}

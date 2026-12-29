@@ -1,0 +1,8 @@
+node_modules/
+.local/
+dist/
+public/
+test-results/
+*.age
+.DS_Store
+accounts-*.tar

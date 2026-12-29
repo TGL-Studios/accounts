@@ -1,0 +1,12 @@
+.git
+.github
+.local
+.wrangler
+deploy
+dist
+node_modules
+public
+sdk/dist
+sdk/node_modules
+test-results
+**/.DS_Store

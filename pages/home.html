@@ -1,0 +1,67 @@
+<title>Sign in</title>
+<section id="sign-in" hidden>
+  <h1 class="unseen">Sign in to TGL</h1>
+  {{providers}}
+  <p><button class="plain" data-passkey>Use a passkey</button></p>
+  <p><button class="plain" id="back-to-game" hidden>Back to the game</button></p>
+</section>
+
+<section id="account" class="wide" hidden>
+  <p id="waiting" hidden><button class="block" id="continue"></button></p>
+  <h1 id="name"></h1>
+  <p id="rename-later" class="quiet" hidden></p>
+  <button class="plain" id="open-rename">Change username</button>
+
+  <h2>Sign-in methods</h2>
+  <ul id="methods"></ul>
+  <button class="plain" id="open-add">Add another</button>
+
+  <h2>Devices</h2>
+  <ul id="devices"></ul>
+  <button class="plain" id="sign-out-everywhere">Sign out everywhere</button>
+
+  <div id="games" hidden>
+    <h2>Games</h2>
+    <ul></ul>
+  </div>
+
+  <p class="last row">
+    <button class="plain" id="sign-out">Sign out</button>
+    <button class="plain" id="open-delete">Delete account</button>
+  </p>
+</section>
+
+<dialog id="rename" aria-labelledby="rename-title">
+  <h2 id="rename-title">Change username</h2>
+  <form novalidate>
+    <input name="username" aria-labelledby="rename-title" {{username-input}} />
+    <p class="quiet">You can change it once every 30 days.</p>
+    <p role="alert"></p>
+    <button class="block">Save</button>
+    <button type="button" class="plain" data-close>Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="add" tabindex="-1" aria-labelledby="add-title">
+  <h2 id="add-title">Add a sign-in method</h2>
+  {{providers}}
+  <p role="alert"></p>
+  <button class="plain" data-passkey>Add a passkey</button>
+  <button class="plain" data-close>Cancel</button>
+</dialog>
+
+<dialog id="confirm" tabindex="-1" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Confirm it's you</h2>
+  {{providers}}
+  <p role="alert"></p>
+  <button class="plain" data-passkey>Use a passkey</button>
+  <button class="plain" data-close>Cancel</button>
+</dialog>
+
+<dialog id="sure" tabindex="-1" aria-labelledby="sure-title" aria-describedby="sure-text">
+  <h2 id="sure-title"></h2>
+  <p id="sure-text"></p>
+  <p role="alert"></p>
+  <button class="block" id="sure-yes"></button>
+  <button class="plain" data-close>Cancel</button>
+</dialog>

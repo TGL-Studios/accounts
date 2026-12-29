@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { tools: { patterns: ['*'] } }
+    ignore:
+      # Has to match the version of Node we run.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    ignore:
+      # Both images have to stay on the version of Node we run.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: docker-compose
+    directory: /deploy/server
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }

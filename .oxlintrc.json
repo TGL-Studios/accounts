@@ -1,0 +1,122 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error"
+  },
+  "env": {
+    "es2024": true,
+    "node": true
+  },
+  "rules": {
+    "complexity": ["error", 16],
+    "max-depth": ["error", 3],
+    "max-lines": ["error", 260],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 90,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "max-params": ["error", 4],
+    "eqeqeq": "error",
+    "no-param-reassign": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-template": "error",
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "fixStyle": "inline-type-imports"
+      }
+    ],
+    "typescript/explicit-function-return-type": "error",
+    "typescript/explicit-module-boundary-types": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "import/max-dependencies": [
+      "error",
+      {
+        "max": 10,
+        "ignoreTypeImports": false
+      }
+    ],
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/consistent-return": "off",
+    "oxc/no-map-spread": "off"
+  },
+  "overrides": [
+    {
+      "files": ["vitest.config.ts", "playwright.config.ts"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["src/router.ts", "src/server.ts", "stand-in/server.ts"],
+      "rules": {
+        "import/max-dependencies": "off"
+      }
+    },
+    {
+      "files": ["pages/**"],
+      "env": {
+        "browser": true
+      },
+      "rules": {
+        "typescript/no-confusing-void-expression": [
+          "error",
+          {
+            "ignoreArrowShorthand": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["test/**"],
+      "rules": {
+        "max-lines-per-function": "off",
+        "max-lines": ["error", 400],
+        "eslint/no-await-in-loop": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-confusing-void-expression": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-useless-undefined": "off",
+        "vitest/no-conditional-in-test": "off",
+        "vitest/no-standalone-expect": "off",
+        "vitest/require-to-throw-message": "off",
+        "vitest/valid-expect": [
+          "error",
+          {
+            "maxArgs": 2
+          }
+        ],
+        "typescript/explicit-function-return-type": [
+          "error",
+          {
+            "allowExpressions": true
+          }
+        ],
+        "import/max-dependencies": [
+          "error",
+          {
+            "max": 12,
+            "ignoreTypeImports": false
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": ["node_modules", ".local", "dist", "public"]
+}
